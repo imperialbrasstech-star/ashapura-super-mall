@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#146c43">
+<title>ASHAPURA SUPER MALL | Online Shopping</title>
+<style>
+:root{--green:#146c43;--green2:#198754;--cream:#f7faf7;--ink:#1e2b23;--muted:#66736b}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,"Noto Sans Gujarati",sans-serif;background:var(--cream);color:var(--ink)}
+header{background:linear-gradient(120deg,#0f5132,#198754);color:white;padding:20px max(16px,calc((100% - 1120px)/2))}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.brand{font-size:25px;font-weight:800;letter-spacing:.3px}.sub{font-size:13px;opacity:.9;margin-top:5px}
+.cartbtn{border:0;background:white;color:var(--green);font-weight:700;border-radius:22px;padding:11px 16px;cursor:pointer}
+main{max-width:1120px;margin:auto;padding:18px 16px 50px}.hero{background:white;border-radius:18px;padding:20px;margin:8px 0 18px;box-shadow:0 4px 18px #163d2410}
+.hero h1{margin:0 0 8px;font-size:24px}.hero p{margin:0;color:var(--muted);line-height:1.6}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}.controls input,.controls select{padding:12px;border:1px solid #d5e1d8;border-radius:10px;background:white;font-size:15px;flex:1;min-width:180px}
+h2{font-size:19px;margin:20px 0 12px}.chips{display:flex;gap:8px;overflow:auto;padding:2px 0 10px}.chip{white-space:nowrap;border:1px solid #cbdacf;background:white;border-radius:20px;padding:8px 13px;cursor:pointer}.chip.active{background:var(--green);color:white;border-color:var(--green)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px}.item{background:white;border:1px solid #e6eee8;border-radius:14px;padding:13px;display:flex;flex-direction:column;min-height:170px;box-shadow:0 3px 12px #163d2408}.emoji{font-size:30px;margin-bottom:8px}.item strong{font-size:15px;line-height:1.4}.cat{font-size:11px;color:var(--muted);margin:5px 0 12px}.price{font-weight:700;color:var(--green);font-size:13px;margin-top:auto}.add{margin-top:10px;border:0;background:#e7f4eb;color:var(--green);font-weight:700;padding:9px;border-radius:9px;cursor:pointer}.add:disabled{opacity:.5;cursor:not-allowed}
+.notice{background:#fff7df;border:1px solid #f1dfaa;padding:12px;border-radius:10px;color:#69531c;font-size:13px;line-height:1.5;margin:14px 0}
+footer{background:#103d29;color:#fff;padding:24px 16px;text-align:center;line-height:1.8}
+.modal{display:none;position:fixed;inset:0;background:#0008;z-index:10;padding:16px;align-items:center;justify-content:center}.panel{background:white;border-radius:16px;width:min(520px,100%);max-height:90vh;overflow:auto;padding:18px}.panelhead{display:flex;justify-content:space-between;align-items:center}.close{border:0;background:#eee;border-radius:50%;width:34px;height:34px;font-size:20px;cursor:pointer}.cartline{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #eee}.qty button{border:0;border-radius:6px;padding:5px 9px;background:#e7f4eb;color:var(--green);cursor:pointer}.field{width:100%;padding:11px;border:1px solid #d5e1d8;border-radius:9px;margin:6px 0 10px}.whatsapp{display:block;text-align:center;background:#168447;color:white;text-decoration:none;padding:13px;border-radius:10px;font-weight:700;margin-top:14px}
+.empty{color:var(--muted);text-align:center;padding:22px}
+@media(max-width:480px){.brand{font-size:20px}.hero h1{font-size:21px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header><div class="top"><div><div class="brand">🛒 ASHAPURA SUPER MALL</div><div class="sub">Falla, Rajkot–Jamnagar Highway</div></div><button class="cartbtn" onclick="openCart()">🛍️ Cart (<span id="count">0</span>)</button></div></header>
+<main>
+<section class="hero"><h1>ઘરે બેઠા ખરીદી કરો!</h1><p>તમારી પસંદગીની વસ્તુઓ પસંદ કરો અને ઓર્ડર WhatsApp પર મોકલો.</p></section>
+<div class="notice" id="status">પ્રોડક્ટ લિસ્ટ લોડ થઈ રહી છે...</div>
+<div class="controls"><input id="search" placeholder="વસ્તુ શોધો..." oninput="render()"><select id="sort" onchange="render()"><option value="default">ક્રમ પ્રમાણે</option><option value="az">નામ પ્રમાણે</option></select></div>
+<h2>પ્રોડક્ટ કેટેગરી</h2><div class="chips" id="chips"></div>
+<h2 id="listTitle">બધી વસ્તુઓ</h2><div class="grid" id="grid"><div class="empty">પ્રોડક્ટ લોડ થઈ રહી છે...</div></div>
+</main>
+<footer><strong>ASHAPURA SUPER MALL</strong><br>Falla, Rajkot–Jamnagar Highway<br>WhatsApp: 7046400202<br><small>ઓર્ડર અને ભાવની પુષ્ટિ WhatsApp પર કરવામાં આવશે.</small><br><a href="admin.html" style="color:#fff">Admin Panel</a></footer>
+<div class="modal" id="modal" onclick="if(event.target===this)closeCart()"><div class="panel"><div class="panelhead"><h2>તમારો ઓર્ડર</h2><button class="close" onclick="closeCart()">×</button></div><div id="cartItems"></div>
+<label>તમારું નામ</label><input class="field" id="custName" placeholder="નામ">
+<label>મોબાઇલ નંબર</label><input class="field" id="custPhone" placeholder="મોબાઇલ નંબર" inputmode="tel">
+<label>ડિલિવરી સરનામું (Home Delivery માટે)</label><textarea class="field" id="custAddress" rows="2" placeholder="સરનામું"></textarea>
+<label>ઓર્ડર પ્રકાર</label><select class="field" id="orderType"><option>Home Delivery</option><option>Store Pickup</option></select>
+<a class="whatsapp" id="sendOrder" href="#" target="_blank" rel="noopener">WhatsApp પર ઓર્ડર મોકલો</a></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://cfvegkdclcxohgafnrkq.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_yu-VcAhbhPsgty_7hiUt7w_8fh-Fsl-";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const WA = "917046400202";
+let all = [], cart = {}, active = "બધી વસ્તુઓ";
+
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function money(value) {
+  const n = Number(value);
+  return Number.isFinite(n) && n > 0 ? "₹" + n.toLocaleString("en-IN") : "ભાવ પૂછો";
+}
+async function loadProducts() {
+  const status = document.getElementById("status");
+  try {
+    const [{data: products, error: pErr}, {data: categories, error: cErr}] = await Promise.all([
+      db.from("products").select("id,name,price,stock,image_url,description,is_active,category_id,categories(name)").eq("is_active", true).order("name"),
+      db.from("categories").select("id,name").order("name")
+    ]);
+    if (pErr) throw pErr;
+    if (cErr) throw cErr;
+    all = (products || []).map(p => ({
+      ...p,
+      category: p.categories?.name || (categories || []).find(c => c.id === p.category_id)?.name || "અન્ય"
+    }));
+    makeChips();
+    render();
+    status.textContent = all.length ? "દુકાનમાં ઉપલબ્ધ પ્રોડક્ટ્સ અહીં દેખાય છે. ભાવ અને સ્ટોક દુકાન દ્વારા અપડેટ કરવામાં આવે છે." : "હજુ કોઈ Active પ્રોડક્ટ ઉમેરાઈ નથી. Admin Panel માંથી પ્રોડક્ટ ઉમેરો.";
+  } catch (err) {
+    console.error(err);
+    status.textContent = "પ્રોડક્ટ લોડ કરવામાં સમસ્યા આવી. Supabase કનેક્શન અને products/categories ની RLS policies તપાસો.";
+    document.getElementById("grid").innerHTML = '<div class="empty">હાલ પ્રોડક્ટ લિસ્ટ ઉપલબ્ધ નથી. થોડી વાર પછી ફરી પ્રયાસ કરો.</div>';
+  }
+}
+function makeChips() {
+  const cats = ["બધી વસ્તુઓ", ...new Set(all.map(x => x.category))];
+  document.getElementById("chips").innerHTML = cats.map(c =>
+    `<button class="chip ${c===active?'active':''}" onclick="choose('${esc(c).replace(/'/g,"&#39;")}')">${esc(c)}</button>`
+  ).join("");
+}
+function choose(c) { active = c; makeChips(); render(); }
+function render() {
+  const q = document.getElementById("search").value.trim().toLowerCase();
+  const sort = document.getElementById("sort").value;
+  let items = all.filter(x => (active === "બધી વસ્તુઓ" || x.category === active) &&
+    (!q || String(x.name).toLowerCase().includes(q) || String(x.category).toLowerCase().includes(q)));
+  if (sort === "az") items.sort((x,y) => String(x.name).localeCompare(String(y.name),"gu"));
+  document.getElementById("listTitle").textContent = active;
+  document.getElementById("grid").innerHTML = items.map(x => {
+    const out = Number(x.stock) <= 0;
+    const image = x.image_url ? `<img src="${esc(x.image_url)}" alt="${esc(x.name)}" style="width:100%;height:105px;object-fit:contain;margin-bottom:8px" onerror="this.style.display='none'">` : '<div class="emoji">🛒</div>';
+    return `<article class="item">${image}<strong>${esc(x.name)}</strong><div class="cat">${esc(x.category)}</div><div class="price">${money(x.price)}${out ? " · સ્ટોક નથી" : ""}</div><button class="add" ${out?'disabled':''} onclick="add('${esc(x.id)}')">${out?'સ્ટોક નથી':'+ કાર્ટમાં ઉમેરો'}</button></article>`;
+  }).join("") || '<div class="empty">કોઈ વસ્તુ મળી નથી.</div>';
+}
+function add(id) { cart[id] = (cart[id] || 0) + 1; updateCount(); }
+function updateCount() { document.getElementById("count").textContent = Object.values(cart).reduce((a,b)=>a+b,0); }
+function openCart() { document.getElementById("modal").style.display = "flex"; drawCart(); }
+function closeCart() { document.getElementById("modal").style.display = "none"; }
+function drawCart() {
+  const selected = all.filter(x => cart[x.id]);
+  document.getElementById("cartItems").innerHTML = selected.length ? selected.map(x =>
+    `<div class="cartline"><div><b>${esc(x.name)}</b><div class="cat">${esc(x.category)} · ${money(x.price)}</div></div><div class="qty"><button onclick="change('${esc(x.id)}',-1)">−</button> ${cart[x.id]} <button onclick="change('${esc(x.id)}',1)">+</button></div></div>`
+  ).join("") : '<div class="empty">તમારો કાર્ટ ખાલી છે.</div>';
+}
+function change(id,n) { cart[id] = (cart[id] || 0) + n; if(cart[id] <= 0) delete cart[id]; updateCount(); drawCart(); }
+document.getElementById("sendOrder").addEventListener("click", e => {
+  const selected = all.filter(x => cart[x.id]);
+  if (!selected.length) { e.preventDefault(); alert("પહેલાં કાર્ટમાં વસ્તુ ઉમેરો."); return; }
+  const name = document.getElementById("custName").value.trim();
+  const phone = document.getElementById("custPhone").value.trim();
+  const address = document.getElementById("custAddress").value.trim();
+  const type = document.getElementById("orderType").value;
+  if (!name || !phone) { e.preventDefault(); alert("કૃપા કરીને તમારું નામ અને મોબાઇલ નંબર લખો."); return; }
+  if (type === "Home Delivery" && !address) { e.preventDefault(); alert("Home Delivery માટે સરનામું લખો."); return; }
+  const lines = selected.map(x => `- ${x.name} x ${cart[x.id]} (${money(x.price)})`);
+  const message = [
+    "નમસ્તે ASHAPURA SUPER MALL,",
+    `ઓર્ડર પ્રકાર: ${type}`,
+    `નામ: ${name}`,
+    `મોબાઇલ: ${phone}`,
+    `સરનામું: ${address || "દુકાનેથી લઈ જઈશ"}`,
+    "વસ્તુઓ:",
+    ...lines,
+    "કૃપા કરીને ઓર્ડર અને કુલ ભાવની પુષ્ટિ કરશો."
+  ].join("\n");
+  e.currentTarget.href = "https://wa.me/" + WA + "?text=" + encodeURIComponent(message);
+});
+loadProducts();
+</script>
+</body>
+</html>
