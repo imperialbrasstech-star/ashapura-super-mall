@@ -37,14 +37,15 @@ textarea{min-height:75px}button{padding:10px 14px;border:0;border-radius:8px;bac
   <label>વસ્તુનું નામ</label><input id="name" placeholder="જેમ કે બાસમતી ચોખા">
   <div class="row">
     <div><label>કેટેગરી</label><select id="category"></select></div>
-    <div><label>ભાવ (₹)</label><input id="price" type="number" min="0" step="0.01" placeholder="ભાવ લખો"></div>
-  </div>
-  <div class="row">
-    <div><label>સ્ટોક</label><input id="stock" type="number" min="0" step="1" placeholder="જેમ કે 10"></div>
-   
-<label>પ્રોડક્ટનો ફોટો અપલોડ કરો</label>
-<input id="imageFile" type="file" accept="image/*">
+   <div>
+  <label>MRP (₹)</label>
+  <input id="mrp" type="number" min="0" step="0.01" placeholder="મૂળ કિંમત">
+</div>
 
+<div>
+  <label>Sale Rate (₹)</label>
+  <input id="price" type="number" min="0" step="0.01" placeholder="વેચાણ કિંમત">
+</div>
 <img id="preview" style="display:none;width:130px;height:130px;object-fit:contain;border-radius:10px" alt="Photo Preview">
 
 <label>વર્ણન (હોય તો)</label>
@@ -130,7 +131,7 @@ async function saveProduct(){
   if(!category_id){ message("formMsg","પહેલાં કેટેગરી પસંદ કરો."); return; }
 
   const payload = {
-    name, category_id,
+    name, category_id,mrp: document.getElementById("mrp").value === "" ? null : Number(document.getElementById("mrp").value),
     price: priceText === "" ? null : Number(priceText),
     stock: stockText === "" ? 0 : Number(stockText),
     image_url: document.getElementById("image_url").value.trim() || null,
@@ -139,7 +140,12 @@ async function saveProduct(){
   };
 
   if(payload.price !== null && (!Number.isFinite(payload.price) || payload.price < 0)){
-    message("formMsg","યોગ્ય ભાવ લખો."); return;
+   if(payload.mrp === null || !Number.isFinite(payload.mrp) || payload.mrp <= 0){
+  message("formMsg","યોગ્ય MRP લખો."); return;
+}
+if(payload.price === null || payload.price < 0 || payload.price > payload.mrp){
+  message("formMsg","Sale Rate MRP કરતાં ઓછો અથવા સરખો હોવો જોઈએ."); return;
+} message("formMsg","યોગ્ય ભાવ લખો."); return;
   }
   if(!Number.isInteger(payload.stock) || payload.stock < 0){
     message("formMsg","સ્ટોક પૂર્ણાંક અને 0 કે તેથી વધુ હોવો જોઈએ."); return;
@@ -193,6 +199,7 @@ function editProduct(id){
   document.getElementById("name").value = p.name || "";
   document.getElementById("category").value = p.category_id || "";
   document.getElementById("price").value = p.price ?? "";
+  document.getElementById("mrp").value = p.mrp ?? "";
   document.getElementById("stock").value = p.stock ?? 0;
   document.getElementById("image_url").value = p.image_url || "";
   document.getElementById("description").value = p.description || "";
