@@ -230,7 +230,29 @@ function draw(){
 (async function init(){
   const {data:{session}} = await db.auth.getSession();
   if(session) await verifyAdmin(session.user);
-})();document.getElementById("imageFile").addEventListener("change", function(){
+})();
+document.addEventListener("change", function(e){
+  if(e.target.id !== "imageFile") return;
+
+  const file = e.target.files[0];
+  const img = document.getElementById("preview");
+
+  if(!file){
+    img.style.display = "none";
+    return;
+  }
+
+  if(!file.type.startsWith("image/")){
+    message("formMsg","યોગ્ય ફોટો પસંદ કરો.");
+    e.target.value = "";
+    img.style.display = "none";
+    return;
+  }
+
+  img.src = URL.createObjectURL(file);
+  img.style.display = "block";
+});
+
   const file = this.files[0];
   const img = document.getElementById("preview");
 
