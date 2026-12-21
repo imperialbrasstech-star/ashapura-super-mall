@@ -193,7 +193,7 @@ async function saveProduct(){
       const {data} = db.storage.from("products").getPublicUrl(path);
       payload.image_url = data.publicUrl;
     }
-
+message("formMsg","ડેટાબેઝમાં પ્રોડક્ટ સેવ થઈ રહી છે...");
     let result;
     if(editingId){
       result = await db.from("products").update(payload).eq("id",editingId);
@@ -202,7 +202,7 @@ async function saveProduct(){
     }
 
     if(result.error) throw result.error;
-
+message("formMsg","ડેટાબેઝમાં સેવ થઈ ગયું.");
     message("formMsg","પ્રોડક્ટ સફળતાપૂર્વક સાચવાઈ.");
     resetForm();
     await loadData();
