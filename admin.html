@@ -153,8 +153,8 @@ message("formMsg","બધા Input મળી ગયા છે.");
     mrp: mrpText === "" ? null : Number(mrpText),
     price: priceText === "" ? null : Number(priceText),
     stock: stockText === "" ? 0 : Number(stockText),
-    image_url: document.getElementById("image_url").value.trim() || null,
-    description: document.getElementById("description").value.trim() || null,
+    image_url: document.getElementById("image_url")?.value.trim() || null,
+  description: document.getElementById("description")?.value.trim() || null,
     is_active: document.getElementById("is_active").checked
   };
 
