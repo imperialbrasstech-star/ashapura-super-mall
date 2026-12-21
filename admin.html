@@ -126,7 +126,7 @@ async function saveProduct(){
   const priceText = document.getElementById("price").value;
   const stockText = document.getElementById("stock").value;
   const file = document.getElementById("imageFile").files[0];
-
+message("formMsg","પ્રોડક્ટ સાચવવાની પ્રક્રિયા શરૂ થઈ...");
   if(!name){ message("formMsg","વસ્તુનું નામ લખો."); return; }
   if(!category_id){ message("formMsg","પહેલાં કેટેગરી પસંદ કરો."); return; }
 
