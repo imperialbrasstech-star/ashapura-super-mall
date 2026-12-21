@@ -120,18 +120,28 @@ function escapeHtml(value){
   return String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 }
 
+
 async function saveProduct(){
   const name = document.getElementById("name").value.trim();
   const category_id = document.getElementById("category").value;
+  const mrpText = document.getElementById("mrp").value;
   const priceText = document.getElementById("price").value;
   const stockText = document.getElementById("stock").value;
   const file = document.getElementById("imageFile").files[0];
-message("formMsg","પ્રોડક્ટ સાચવવાની પ્રક્રિયા શરૂ થઈ...");
-  if(!name){ message("formMsg","વસ્તુનું નામ લખો."); return; }
-  if(!category_id){ message("formMsg","પહેલાં કેટેગરી પસંદ કરો."); return; }
+
+  message("formMsg","પ્રોડક્ટ સાચવવાની પ્રક્રિયા શરૂ થઈ...");
+
+  if(!name){
+    message("formMsg","વસ્તુનું નામ લખો."); return;
+  }
+  if(!category_id){
+    message("formMsg","પહેલાં કેટેગરી પસંદ કરો."); return;
+  }
 
   const payload = {
-    name, category_id,mrp: document.getElementById("mrp").value === "" ? null : Number(document.getElementById("mrp").value),
+    name,
+    category_id,
+    mrp: mrpText === "" ? null : Number(mrpText),
     price: priceText === "" ? null : Number(priceText),
     stock: stockText === "" ? 0 : Number(stockText),
     image_url: document.getElementById("image_url").value.trim() || null,
@@ -139,14 +149,15 @@ message("formMsg","પ્રોડક્ટ સાચવવાની પ્ર�
     is_active: document.getElementById("is_active").checked
   };
 
-  if(payload.price !== null && (!Number.isFinite(payload.price) || payload.price < 0)){
-   if(payload.mrp === null || !Number.isFinite(payload.mrp) || payload.mrp <= 0){
-  message("formMsg","યોગ્ય MRP લખો."); return;
-}
-if(payload.price === null || payload.price < 0 || payload.price > payload.mrp){
-  message("formMsg","Sale Rate MRP કરતાં ઓછો અથવા સરખો હોવો જોઈએ."); return;
-} message("formMsg","યોગ્ય ભાવ લખો."); return;
+  if(payload.mrp === null || !Number.isFinite(payload.mrp) || payload.mrp <= 0){
+    message("formMsg","યોગ્ય MRP લખો."); return;
   }
+
+  if(payload.price === null || !Number.isFinite(payload.price) ||
+     payload.price < 0 || payload.price > payload.mrp){
+    message("formMsg","Sale Rate MRP કરતાં ઓછો અથવા સરખો હોવો જોઈએ."); return;
+  }
+
   if(!Number.isInteger(payload.stock) || payload.stock < 0){
     message("formMsg","સ્ટોક પૂર્ણાંક અને 0 કે તેથી વધુ હોવો જોઈએ."); return;
   }
@@ -192,6 +203,7 @@ if(payload.price === null || payload.price < 0 || payload.price > payload.mrp){
   }
 }
 
+
 function editProduct(id){
   const p = products.find(x=>String(x.id)===String(id)); if(!p)return;
   editingId = p.id;
@@ -231,6 +243,7 @@ function draw(){
   const {data:{session}} = await db.auth.getSession();
   if(session) await verifyAdmin(session.user);
 })();
+
 document.addEventListener("change", function(e){
   if(e.target.id !== "imageFile") return;
 
@@ -253,7 +266,10 @@ document.addEventListener("change", function(e){
   img.style.display = "block";
 });
 
-  const file = this.files[0];
+document.addEventListener("change", function(e){
+  if(e.target.id !== "imageFile") return;
+
+  const file = e.target.files[0];
   const img = document.getElementById("preview");
 
   if(!file){
@@ -263,7 +279,7 @@ document.addEventListener("change", function(e){
 
   if(!file.type.startsWith("image/")){
     message("formMsg","યોગ્ય ફોટો પસંદ કરો.");
-    this.value = "";
+    e.target.value = "";
     img.style.display = "none";
     return;
   }
@@ -271,6 +287,7 @@ document.addEventListener("change", function(e){
   img.src = URL.createObjectURL(file);
   img.style.display = "block";
 });
+
 </script>
 </body>
 </html>
