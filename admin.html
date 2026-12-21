@@ -216,7 +216,7 @@ async function deleteProduct(id){
 function resetForm(){
   editingId = null;
   document.getElementById("formTitle").textContent = "નવી વસ્તુ ઉમેરો";
-  ["name","price","stock","image_url","description"].forEach(id=>document.getElementById(id).value="");
+  ["name","mrp","price","stock","image_url","description"].forEach(id=>document.getElementById(id).value="");
   document.getElementById("is_active").checked = true;
 }
 function draw(){
