@@ -41,15 +41,23 @@ textarea{min-height:75px}button{padding:10px 14px;border:0;border-radius:8px;bac
   </div>
   <div class="row">
     <div><label>સ્ટોક</label><input id="stock" type="number" min="0" step="1" placeholder="જેમ કે 10"></div>
-    <div><label>Image URL (હોય તો)</label><input id="image_url" type="url" placeholder="https://..."></div>
-  </div>
-  <label>વર્ણન (હોય તો)<label>પ્રોડક્ટનો ફોટો અપલોડ કરો</label>
+   
+<label>પ્રોડક્ટનો ફોટો અપલોડ કરો</label>
 <input id="imageFile" type="file" accept="image/*">
-<img id="preview" style="display:none;width:130px;height:130px;object-fit:contain;border-radius:10px" alt="Photo Preview"></label><textarea id="description" placeholder="વસ્તુ વિશે થોડી માહિતી"></textarea>
-  <label><input id="is_active" type="checkbox" checked style="width:auto;margin-right:8px">વસ્તુ ગ્રાહક Website પર દેખાડવી</label>
-  <button onclick="saveProduct()">સાચવો</button><button class="secondary" onclick="resetForm()">રદ કરો</button>
-  <div id="formMsg" class="status" aria-live="polite"></div>
-</div>
+
+<img id="preview" style="display:none;width:130px;height:130px;object-fit:contain;border-radius:10px" alt="Photo Preview">
+
+<label>વર્ણન (હોય તો)</label>
+<textarea id="description" placeholder="વસ્તુ વિશે થોડી માહિતી"></textarea>
+
+<label>
+  <input id="is_active" type="checkbox" checked style="width:auto;margin-right:8px">
+  વસ્તુ ગ્રાહક Website પર દેખાડવી
+</label>
+<button onclick="saveProduct()">સાચવો</button>
+<button class="secondary" onclick="resetForm()">રદ કરો</button>
+<div id="formMsg" class="status" aria-live="polite"></div>
+
 
 <div class="card">
 <h3>પ્રોડક્ટ યાદી</h3>
