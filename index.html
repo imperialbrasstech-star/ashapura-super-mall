@@ -54,8 +54,10 @@ function money(value) {
   return Number.isFinite(n) && n > 0 ? "₹" + n.toLocaleString("en-IN") : "ભાવ પૂછો";
 }
 
+
 async function loadProducts() {
   const status = document.getElementById("status");
+
   try {
     const [{data: products, error: pErr}, {data: categories, error: cErr}] = await Promise.all([
       db.from("products")
@@ -76,23 +78,28 @@ async function loadProducts() {
       category: p.categories?.name ||
         (categories || []).find(c => c.id === p.category_id)?.name || "અન્ય"
     }));
-makeChips();
-render();
-  } catch (err) {
-    console.error(err);
-    if (status) status.textContent = "પ્રોડક્ટ લોડ થઈ શકી નથી";
-  }
-}
 
     makeChips();
     render();
-    status.textContent = all.length ? "દુકાનમાં ઉપલબ્ધ પ્રોડક્ટ્સ અહીં દેખાય છે. ભાવ અને સ્ટોક દુકાન દ્વારા અપડેટ કરવામાં આવે છે." : "હજુ કોઈ Active પ્રોડક્ટ ઉમેરાઈ નથી. Admin Panel માંથી પ્રોડક્ટ ઉમેરો.";
+
+    if (status) {
+      status.textContent = all.length
+        ? "દુકાનમાં ઉપલબ્ધ પ્રોડક્ટ્સ અહીં દેખાય છે."
+        : "હજુ કોઈ Active પ્રોડક્ટ ઉમેરાઈ નથી. Admin Panel માંથી પ્રોડક્ટ ઉમેરો.";
+    }
+
   } catch (err) {
     console.error(err);
-    status.textContent = "પ્રોડક્ટ લોડ કરવામાં સમસ્યા આવી. Supabase કનેક્શન અને products/categories ની RLS policies તપાસો.";
-    document.getElementById("grid").innerHTML = '<div class="empty">હાલ પ્રોડક્ટ લિસ્ટ ઉપલબ્ધ નથી. થોડી વાર પછી ફરી પ્રયાસ કરો.</div>';
+
+    if (status) {
+      status.textContent = "પ્રોડક્ટ લોડ કરવામાં સમસ્યા આવી. Supabase કનેક્શન તપાસો.";
+    }
+
+    document.getElementById("grid").innerHTML =
+      '<div class="empty">હાલ પ્રોડક્ટ લિસ્ટ ઉપલબ્ધ નથી. થોડી વાર પછી ફરી પ્રયાસ કરો.</div>';
   }
 }
+
 function makeChips() {
   const cats = ["બધી વસ્તુઓ", ...new Set(all.map(x => x.category))];
   document.getElementById("chips").innerHTML = cats.map(c =>
