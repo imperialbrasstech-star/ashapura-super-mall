@@ -286,27 +286,7 @@ document.getElementById("sendOrder").addEventListener("click", e => {
   window.open(url, "_blank");
 });
 
-  const selected = all.filter(x => cart[x.id]);
-  if (!selected.length) { e.preventDefault(); alert("પહેલાં કાર્ટમાં વસ્તુ ઉમેરો."); return; }
-  const name = document.getElementById("custName").value.trim();
-  const phone = document.getElementById("custPhone").value.trim();
-  const address = document.getElementById("custAddress").value.trim();
-  const type = document.getElementById("orderType").value;
-  if (!name || !phone) { e.preventDefault(); alert("કૃપા કરીને તમારું નામ અને મોબાઇલ નંબર લખો."); return; }
-  if (type === "Home Delivery" && !address) { e.preventDefault(); alert("Home Delivery માટે સરનામું લખો."); return; }
-  const lines = selected.map(x => `- ${x.name} x ${cart[x.id]} (${money(x.price)})`);
-  const message = [
-    "નમસ્તે ASHAPURA SUPER MALL,",
-    `ઓર્ડર પ્રકાર: ${type}`,
-    `નામ: ${name}`,
-    `મોબાઇલ: ${phone}`,
-    `સરનામું: ${address || "દુકાનેથી લઈ જઈશ"}`,
-    "વસ્તુઓ:",
-    ...lines,
-    "કૃપા કરીને ઓર્ડર અને કુલ ભાવની પુષ્ટિ કરશો."
-  ].join("\n");
-  e.currentTarget.href = "https://wa.me/" + WA + "?text=" + encodeURIComponent(message);
-});
+  
 loadProducts();
 </script>
 </body>
