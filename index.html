@@ -53,19 +53,36 @@ function money(value) {
   const n = Number(value);
   return Number.isFinite(n) && n > 0 ? "₹" + n.toLocaleString("en-IN") : "ભાવ પૂછો";
 }
+
 async function loadProducts() {
   const status = document.getElementById("status");
   try {
     const [{data: products, error: pErr}, {data: categories, error: cErr}] = await Promise.all([
-      db.from("products").select("id,name,price,stock,image_url,description,is_active,category_id,categories(name)").eq("is_active", true).order("name"),
-      db.from("categories").select("id,name").order("name")
+      db.from("products")
+        .select("id,name,mrp,price,stock,image_url,description,is_active,category_id,categories(name)")
+        .eq("is_active", true)
+        .order("name"),
+
+      db.from("categories")
+        .select("id,name")
+        .order("name")
     ]);
+
     if (pErr) throw pErr;
     if (cErr) throw cErr;
+
     all = (products || []).map(p => ({
       ...p,
-      category: p.categories?.name || (categories || []).find(c => c.id === p.category_id)?.name || "અન્ય"
+      category: p.categories?.name ||
+        (categories || []).find(c => c.id === p.category_id)?.name || "અન્ય"
     }));
+
+  } catch (err) {
+    console.error(err);
+    if (status) status.textContent = "પ્રોડક્ટ લોડ થઈ શકી નથી";
+  }
+}
+
     makeChips();
     render();
     status.textContent = all.length ? "દુકાનમાં ઉપલબ્ધ પ્રોડક્ટ્સ અહીં દેખાય છે. ભાવ અને સ્ટોક દુકાન દ્વારા અપડેટ કરવામાં આવે છે." : "હજુ કોઈ Active પ્રોડક્ટ ઉમેરાઈ નથી. Admin Panel માંથી પ્રોડક્ટ ઉમેરો.";
@@ -92,7 +109,15 @@ function render() {
   document.getElementById("grid").innerHTML = items.map(x => {
     const out = Number(x.stock) <= 0;
     const image = x.image_url ? `<img src="${esc(x.image_url)}" alt="${esc(x.name)}" style="width:100%;height:105px;object-fit:contain;margin-bottom:8px" onerror="this.style.display='none'">` : '<div class="emoji">🛒</div>';
-    return `<article class="item">${image}<strong>${esc(x.name)}</strong><div class="cat">${esc(x.category)}</div><div class="price">${money(x.price)}${out ? " · સ્ટોક નથી" : ""}</div><button class="add" ${out?'disabled':''} onclick="add('${esc(x.id)}')">${out?'સ્ટોક નથી':'+ કાર્ટમાં ઉમેરો'}</button></article>`;
+    return `<article class="item">${image}<strong>${esc(x.name)}</strong><div class="cat">${esc(x.category)}</div><div class="price">
+  ${Number(x.mrp) > Number(x.price) ? 
+    `<span style="text-decoration:line-through;color:#888;font-size:13px">MRP ${money(x.mrp)}</span><br>
+    <span style="color:green;font-size:19px;font-weight:bold">${money(x.price)}</span>
+    <span style="color:#e53935;font-size:12px;font-weight:bold">
+    ${Math.round((x.mrp-x.price)/x.mrp*100)}% OFF</span>` 
+    : `<span style="color:green;font-size:19px;font-weight:bold">${money(x.price)}</span>`}
+  ${out ? " · સ્ટોક નથી" : ""}
+</div><button class="add" ${out?'disabled':''} onclick="add('${esc(x.id)}')">${out?'સ્ટોક નથી':'+ કાર્ટમાં ઉમેરો'}</button></article>`;
   }).join("") || '<div class="empty">કોઈ વસ્તુ મળી નથી.</div>';
 }
 function add(id) { cart[id] = (cart[id] || 0) + 1; updateCount(); }
