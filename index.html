@@ -124,12 +124,34 @@ function add(id) { cart[id] = (cart[id] || 0) + 1; updateCount(); }
 function updateCount() { document.getElementById("count").textContent = Object.values(cart).reduce((a,b)=>a+b,0); }
 function openCart() { document.getElementById("modal").style.display = "flex"; drawCart(); }
 function closeCart() { document.getElementById("modal").style.display = "none"; }
+
 function drawCart() {
   const selected = all.filter(x => cart[x.id]);
+
   document.getElementById("cartItems").innerHTML = selected.length ? selected.map(x =>
-    `<div class="cartline"><div><b>${esc(x.name)}</b><div class="cat">${esc(x.category)} · ${money(x.price)}</div></div><div class="qty"><button onclick="change('${esc(x.id)}',-1)">−</button> ${cart[x.id]} <button onclick="change('${esc(x.id)}',1)">+</button></div></div>`
+    `<div class="cartline">
+      <div>
+        <b>${esc(x.name)}</b>
+        <div class="cat">${esc(x.category)}</div>
+        <div>
+          ${Number(x.mrp) > Number(x.price) ?
+            `<span style="text-decoration:line-through;color:#888;font-size:12px">MRP ${money(x.mrp)}</span><br>
+            <b style="color:green;font-size:16px">${money(x.price)}</b>
+            <span style="color:#e53935;font-size:11px">
+            ${Math.round((x.mrp-x.price)/x.mrp*100)}% OFF</span>`
+            : `<b style="color:green">${money(x.price)}</b>`
+          }
+        </div>
+      </div>
+      <div class="qty">
+        <button onclick="change('${esc(x.id)}',-1)">−</button>
+        ${cart[x.id]}
+        <button onclick="change('${esc(x.id)}',1)">+</button>
+      </div>
+    </div>`
   ).join("") : '<div class="empty">તમારો કાર્ટ ખાલી છે.</div>';
 }
+
 function change(id,n) { cart[id] = (cart[id] || 0) + n; if(cart[id] <= 0) delete cart[id]; updateCount(); drawCart(); }
 document.getElementById("sendOrder").addEventListener("click", e => {
   const selected = all.filter(x => cart[x.id]);
