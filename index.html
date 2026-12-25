@@ -37,7 +37,16 @@ footer{background:#103d29;color:#fff;padding:24px 16px;text-align:center;line-he
 <label>મોબાઇલ નંબર</label><input class="field" id="custPhone" placeholder="મોબાઇલ નંબર" inputmode="tel">
 <label>ડિલિવરી સરનામું (Home Delivery માટે)</label><textarea class="field" id="custAddress" rows="2" placeholder="સરનામું"></textarea>
 <label>ઓર્ડર પ્રકાર</label><select class="field" id="orderType"><option>Home Delivery</option><option>Store Pickup</option></select>
-<a class="whatsapp" id="sendOrder" href="#" target="_blank" rel="noopener">WhatsApp પર ઓર્ડર મોકલો</a></div></div>
+
+<div style="background:#f0f8f0;padding:15px;border-radius:10px;margin-top:15px">
+  <h3>UPI દ્વારા પેમેન્ટ</h3>
+  <p>UPI ID: 8401682222@okbizaxis</p>
+  <a class="whatsapp" id="payUPI" href="#">UPI દ્વારા પેમેન્ટ કરો</a>
+  <label>પેમેન્ટ Transaction ID / UTR નંબર</label>
+  <input class="field" id="paymentUTR" placeholder="UTR નંબર લખો">
+  <button class="whatsapp" id="sendOrder" type="button">પેમેન્ટ પછી ઓર્ડર કન્ફર્મ કરો</button>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL = "https://cfvegkdclcxohgafnrkq.supabase.co";
@@ -190,7 +199,93 @@ function drawCart() {
 }
 
 function change(id,n) { cart[id] = (cart[id] || 0) + n; if(cart[id] <= 0) delete cart[id]; updateCount(); drawCart(); }
+
+const UPI_ID = "8401682222@okbizaxis";
+
+function getOrderDetails() {
+  const selected = all.filter(x => cart[x.id]);
+  const totalSale = selected.reduce(
+    (sum, x) => sum + Number(x.price) * cart[x.id], 0
+  );
+
+  return { selected, totalSale };
+}
+
+document.getElementById("payUPI").addEventListener("click", e => {
+  e.preventDefault();
+
+  const { selected, totalSale } = getOrderDetails();
+
+  if (!selected.length) {
+    alert("પહેલાં કાર્ટમાં વસ્તુ ઉમેરો.");
+    return;
+  }
+
+  const upiLink =
+    "upi://pay?pa=" + encodeURIComponent(UPI_ID) +
+    "&pn=" + encodeURIComponent("ASHAPURA SUPER MALL") +
+    "&am=" + totalSale.toFixed(2) +
+    "&cu=INR" +
+    "&tn=" + encodeURIComponent("Ashapura Mall Order");
+
+  window.location.href = upiLink;
+});
+
 document.getElementById("sendOrder").addEventListener("click", e => {
+  const { selected, totalSale } = getOrderDetails();
+
+  if (!selected.length) {
+    alert("પહેલાં કાર્ટમાં વસ્તુ ઉમેરો.");
+    return;
+  }
+
+  const name = document.getElementById("custName").value.trim();
+  const phone = document.getElementById("custPhone").value.trim();
+  const address = document.getElementById("custAddress").value.trim();
+  const type = document.getElementById("orderType").value;
+  const utr = document.getElementById("paymentUTR").value.trim();
+
+  if (!name || !phone) {
+    alert("તમારું નામ અને મોબાઇલ નંબર લખો.");
+    return;
+  }
+
+  if (type === "Home Delivery" && !address) {
+    alert("Home Delivery માટે સરનામું લખો.");
+    return;
+  }
+
+  if (!utr) {
+    alert("પહેલાં UPI પેમેન્ટ કરીને UTR નંબર લખો.");
+    return;
+  }
+
+  const lines = selected.map(x =>
+    "- " + x.name + " x " + cart[x.id] +
+    " = " + money(Number(x.price) * cart[x.id])
+  );
+
+  const message = [
+    "નમસ્તે ASHAPURA SUPER MALL,",
+    "નવો ઓર્ડર",
+    "નામ: " + name,
+    "મોબાઇલ: " + phone,
+    "ઓર્ડર પ્રકાર: " + type,
+    "સરનામું: " + (address || "દુકાનેથી લઈ જઈશ"),
+    "વસ્તુઓ:",
+    ...lines,
+    "કુલ રકમ: " + money(totalSale),
+    "UPI ID: " + UPI_ID,
+    "ગ્રાહક દ્વારા આપેલ UTR: " + utr,
+    "પેમેન્ટની બેંકમાં ચકાસણી બાકી છે."
+  ].join("\n");
+
+  const url = "https://wa.me/" + WA +
+    "?text=" + encodeURIComponent(message);
+
+  window.open(url, "_blank");
+});
+
   const selected = all.filter(x => cart[x.id]);
   if (!selected.length) { e.preventDefault(); alert("પહેલાં કાર્ટમાં વસ્તુ ઉમેરો."); return; }
   const name = document.getElementById("custName").value.trim();
