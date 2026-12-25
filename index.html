@@ -76,7 +76,8 @@ async function loadProducts() {
       category: p.categories?.name ||
         (categories || []).find(c => c.id === p.category_id)?.name || "અન્ય"
     }));
-
+makeChips();
+render();
   } catch (err) {
     console.error(err);
     if (status) status.textContent = "પ્રોડક્ટ લોડ થઈ શકી નથી";
