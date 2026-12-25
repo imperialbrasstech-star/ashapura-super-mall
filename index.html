@@ -133,31 +133,60 @@ function updateCount() { document.getElementById("count").textContent = Object.v
 function openCart() { document.getElementById("modal").style.display = "flex"; drawCart(); }
 function closeCart() { document.getElementById("modal").style.display = "none"; }
 
+
 function drawCart() {
   const selected = all.filter(x => cart[x.id]);
 
-  document.getElementById("cartItems").innerHTML = selected.length ? selected.map(x =>
-    `<div class="cartline">
+  let totalMrp = 0;
+  let totalSale = 0;
+
+  document.getElementById("cartItems").innerHTML = selected.length ? selected.map(x => {
+    const qty = cart[x.id];
+    const mrp = Number(x.mrp) || Number(x.price) || 0;
+    const price = Number(x.price) || 0;
+
+    totalMrp += mrp * qty;
+    totalSale += price * qty;
+
+    return `<div class="cartline">
       <div>
         <b>${esc(x.name)}</b>
         <div class="cat">${esc(x.category)}</div>
         <div>
-          ${Number(x.mrp) > Number(x.price) ?
-            `<span style="text-decoration:line-through;color:#888;font-size:12px">MRP ${money(x.mrp)}</span><br>
-            <b style="color:green;font-size:16px">${money(x.price)}</b>
+          ${mrp > price ?
+            `<span style="text-decoration:line-through;color:#888;font-size:12px">MRP ${money(mrp)}</span><br>
+            <b style="color:green;font-size:16px">${money(price)}</b>
             <span style="color:#e53935;font-size:11px">
-            ${Math.round((x.mrp-x.price)/x.mrp*100)}% OFF</span>`
-            : `<b style="color:green">${money(x.price)}</b>`
+            ${Math.round((mrp-price)/mrp*100)}% OFF</span>`
+            : `<b style="color:green">${money(price)}</b>`
           }
         </div>
       </div>
       <div class="qty">
         <button onclick="change('${esc(x.id)}',-1)">−</button>
-        ${cart[x.id]}
+        ${qty}
         <button onclick="change('${esc(x.id)}',1)">+</button>
       </div>
-    </div>`
-  ).join("") : '<div class="empty">તમારો કાર્ટ ખાલી છે.</div>';
+    </div>`;
+  }).join("") : '<div class="empty">તમારો કાર્ટ ખાલી છે.</div>';
+
+  if (selected.length) {
+    document.getElementById("cartItems").innerHTML += `
+      <div style="border-top:2px solid #ddd;margin-top:15px;padding-top:15px">
+        <div style="display:flex;justify-content:space-between">
+          કુલ MRP: <span style="text-decoration:line-through;color:#888">${money(totalMrp)}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:8px">
+          કુલ Sale Price: <b style="color:green">${money(totalSale)}</b>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:8px;color:#e53935">
+          તમારી કુલ બચત: <b>${money(totalMrp-totalSale)}</b>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:12px;font-size:19px;font-weight:bold">
+          ચૂકવવાની રકમ: <span style="color:green">${money(totalSale)}</span>
+        </div>
+      </div>`;
+  }
 }
 
 function change(id,n) { cart[id] = (cart[id] || 0) + n; if(cart[id] <= 0) delete cart[id]; updateCount(); drawCart(); }
